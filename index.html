@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Rádio Let's Go</title>
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00d2ff;
+            --secondary-color: #3a7bd5;
+            --accent-color: #00ff88;
+            --bg-dark: #0f0f1b;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f1b 0%, #202040 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Container Principal */
+        .main-container {
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Imagem Central (Logo) */
+        .radio-logo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            border: 4px solid var(--primary-color);
+            box-shadow: 0 0 20px var(--primary-color);
+            display: block;
+            object-fit: cover;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 210, 255, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(0, 210, 255, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 210, 255, 0); }
+        }
+
+        .status-badge {
+            background: var(--accent-color);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .status-badge i {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Estilização do Player Iframe */
+        .player-wrapper {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 180px; /* Ajustado para melhor estética no card */
+        }
+
+        /* Redes Sociais */
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-social {
+            text-decoration: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .btn-social:hover {
+            transform: translateY(-5px);
+        }
+
+        .whatsapp:hover { background: #25d366; box-shadow: 0 0 15px #25d366; }
+        .tiktok:hover { background: #000000; border: 1px solid #fff; box-shadow: 0 0 15px #ff0050; }
+        .mercadolivre:hover { background: #fff159; color: #333; box-shadow: 0 0 15px #fff159; }
+
+        /* Botão Flutuante Apoio */
+        .floating-cta {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #009ee3;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+            z-index: 100;
+            border: none;
+        }
+
+        .floating-cta:hover {
+            transform: scale(1.1);
+            background: #007bb5;
+        }
+
+        /* Modal / Pop-up */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-content h2 { margin-bottom: 15px; color: #000; }
+        .modal-content p { margin-bottom: 25px; color: #666; }
+
+        .btn-mp {
+            background: #009ee3;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .btn-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #999;
+        }
+
+        /* Overlay de Autoplay (Fallback) */
+        .autoplay-fallback {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .btn-start {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .main-container { padding: 20px; }
+            .radio-logo { width: 120px; height: 120px; }
+            .floating-cta { bottom: 20px; right: 20px; padding: 12px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fallback para Autoplay -->
+    <div id="autoplayFallback" class="autoplay-fallback">
+        <img src="https://via.placeholder.com/150/00d2ff/ffffff?text=LOGO" alt="Logo" style="margin-bottom: 20px; border-radius: 50%;">
+        <button class="btn-start" onclick="startPlayer()">
+            <i class="fas fa-play"></i> OUVIR AGORA
+        </button>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.6;">Clique para iniciar a transmissão ao vivo</p>
+    </div>
+
+    <!-- Container do Player -->
+    <div class="main-container">
+        <div class="status-badge">
+            <i class="fas fa-circle"></i> NO AR AGORA
+        </div>
+
+        <!-- IMAGEM CENTRAL -->
+        <img src="https://via.placeholder.com/300/00d2ff/ffffff?text=Let%27s+Go" alt="Radio Logo" class="radio-logo">
+
+        <h2>Web Rádio Let's Go</h2>
+        <p style="margin-bottom: 20px; opacity: 0.7;">A melhor rádio da web</p>
+
+        <!-- PLAYER IFRAME -->
+        <div class="player-wrapper" id="playerWrapper">
+            <!-- O Iframe será carregado aqui após o clique no Start para garantir autoplay -->
+        </div>
+
+        <!-- REDES SOCIAIS -->
+        <div class="social-buttons">
+            <a href="https://wa.me/message/3IQTUCLVUNOEF1" target="_blank" class="btn-social whatsapp" title="WhatsApp">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="https://vt.tiktok.com/ZS9NkbfKDPhbw-AyMQH/" target="_blank" class="btn-social tiktok" title="TikTok Shop">
+                <i class="fab fa-tiktok"></i>
+            </a>
+            <a href="https://meli.la/1gjezpb" target="_blank" class="btn-social mercadolivre" title="Mercado Livre">
+                <i class="fas fa-shopping-bag"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- BOTÃO FLUTUANTE APOIO -->
+    <button class="floating-cta" onclick="toggleModal(true)">
+        <i class="fas fa-heart"></i> Apoie nossa rádio!
+    </button>
+
+    <!-- MODAL MERCADO PAGO -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <span class="btn-close" onclick="toggleModal(false)">&times;</span>
+            <i class="fas fa-donate" style="font-size: 3rem; color: #009ee3; margin-bottom: 15px;"></i>
+            <h2>Faça uma doação</h2>
+            <p>Ajude a manter nossa rádio no ar e com a melhor qualidade para você!</p>
+            <a href="https://mpago.la/2JiKXDy" target="_blank" class="btn-mp">
+                <i class="fas fa-external-link-alt"></i> Apoiar via Mercado Pago
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Função para iniciar o player (Contorna o bloqueio de autoplay)
+        function startPlayer() {
+            const fallback = document.getElementById('autoplayFallback');
+            const wrapper = document.getElementById('playerWrapper');
+            
+            // Link do Iframe com autoplay habilitado via parâmetro (se suportado pelo Zeno)
+            const iframeHTML = `<iframe src="https://zeno.fm/player/letsgo-listen" width="100%" height="180" frameborder="0" scrolling="no" allow="autoplay"></iframe>`;
+            
+            wrapper.innerHTML = iframeHTML;
+            
+            // Esconde a tela de fallback
+            fallback.style.opacity = '0';
+            setTimeout(() => {
+                fallback.style.display = 'none';
+            }, 500);
+        }
+
+        // Função do Modal
+        function toggleModal(show) {
+            const modal = document.getElementById('modalOverlay');
+            modal.style.display = show ? 'flex' : 'none';
+        }
+
+        // Fechar modal clicando fora dele
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalOverlay');
+            if (event.target == modal) {
+                toggleModal(false);
+            }
+        }
+
+        // Feedback visual ao clicar nos botões sociais
+        const buttons = document.querySelectorAll('.btn-social');
+        buttons.forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.9)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'translateY(-5px) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
